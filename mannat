@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Serotonin Reuptake & SSRIs Simulation</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #e3f2fd;
+    }
+    canvas {
+      border: 1px solid #0288d1;
+      display: block;
+      margin: 20px auto;
+    }
+    #serotoninLevel {
+      font-size: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>SSRIs and Serotonin Reuptake Simulation</h1>
+  <p>Serotonin Level: <span id="serotoninLevel">0</span></p>
+  <canvas id="myCanvas" width="800" height="400"></canvas>
+
+  <script>
+    // Set up the canvas and context
+    const canvas = document.getElementById('myCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Initial positions and properties for objects
+    let serotonin = { x: 50, y: 200, radius: 10, color: 'red', speed: 2 };
+    let ssri = { x: 300, y: 180, width: 30, height: 30, color: 'blue' };
+    let neuron = { x: 600, y: 180, width: 40, height: 40, color: 'green' };
+    
+    let serotoninLevel = 0;
+    let isReuptakeBlocked = false;
+
+    // Draw the brain background (a simple color here)
+    function drawBrain() {
+      ctx.fillStyle = '#bbdefb';
+      ctx.fillRect(0, 0, canvas.width, canvas.height); // A light blue background
+    }
+
+    // Draw serotonin molecule (represented by a red circle)
+    function drawSerotonin() {
+      ctx.beginPath();
+      ctx.arc(serotonin.x, serotonin.y, serotonin.radius, 0, Math.PI * 2);
+      ctx.fillStyle = serotonin.color;
+      ctx.fill();
+      ctx.closePath();
+    }
+
+    // Draw the SSRI blocker (represented by a blue square)
+    function drawSSRI() {
+      ctx.fillStyle = ssri.color;
+      ctx.fillRect(ssri.x, ssri.y, ssri.width, ssri.height);
+    }
+
+    // Draw the neuron receptor (represented by a green square)
+    function drawNeuron() {
+      ctx.fillStyle = neuron.color;
+      ctx.fillRect(neuron.x, neuron.y, neuron.width, neuron.height);
+    }
+
+    // Update serotonin molecule position and handle interaction logic
+    function updateSerotonin() {
+      serotonin.x += serotonin.speed; // Move serotonin to the right
+
+      // If serotonin molecule reaches the neuron receptor
+      if (serotonin.x + serotonin.radius > neuron.x && serotonin.x - serotonin.radius < neuron.x + neuron.width) {
+        if (isReuptakeBlocked) {
+          serotoninLevel++; // Increase serotonin level (blocked reuptake)
+        } else {
+          serotoninLevel--; // Decrease serotonin level (reuptake)
+        }
+        serotonin.x = 50; // Reset serotonin to starting position
+      }
+
+      // If serotonin molecule touches the SSRI, block reuptake
+      if (serotonin.x + serotonin.radius > ssri.x && serotonin.x - serotonin.radius < ssri.x + ssri.width) {
+        isReuptakeBlocked = true; // SSRI blocks reuptake
+      } else {
+        isReuptakeBlocked = false; // Reuptake allowed if SSRI not in the way
+      }
+    }
+
+    // Display the current serotonin level on the screen
+    function displaySerotoninLevel() {
+      document.getElementById('serotoninLevel').textContent = serotoninLevel;
+    }
+
+    // Draw everything on the canvas
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height); // Clear canvas for next frame
+      drawBrain(); // Draw the brain background
+      drawSSRI(); // Draw SSRI blocker
+      drawNeuron(); // Draw the neuron receptor
+      drawSerotonin(); // Draw serotonin molecule
+      updateSerotonin(); // Update serotonin molecule position and check interactions
+      displaySerotoninLevel(); // Update the serotonin level display
+      requestAnimationFrame(draw); // Loop the draw function for animation
+    }
+
+    // Start the simulation
+    draw();
+
+  </script>
+
+</body>
+</html>
